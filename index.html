@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamFlix - Movies TV Series</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav>
+        <div class="logo">🎬 StreamFlix</div>
+        <div class="nav-links">
+            <a href="#" class="active" data-type="movie">Movies</a>
+            <a href="#" data-type="tv">TV Series</a>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search movies, TV shows...">
+            <button id="searchBtn">🔍</button>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero" id="heroSection">
+            <div class="hero-content">
+                <h1 id="heroTitle">Loading...</h1>
+                <p id="heroOverview"></p>
+                <div class="hero-buttons">
+                    <button class="btn-primary" id="heroWatch">▶ Watch Now</button>
+                    <button class="btn-secondary" id="heroInfo">ℹ More Info</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <h2>🔥 Trending Movies</h2>
+            <div class="content-row" id="trendingMovies"></div>
+        </section>
+
+        <section class="content-section">
+            <h2>📺 Popular TV Series</h2>
+            <div class="content-row" id="popularTV"></div>
+        </section>
+
+        <section class="content-section">
+            <h2>🎯 Top Rated</h2>
+            <div class="content-row" id="topRated"></div>
+        </section>
+    </main>
+
+    <!-- Modal for Details -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-body">
+                <img id="modalPoster" src="" alt="">
+                <div class="modal-info">
+                    <h2 id="modalTitle"></h2>
+                    <div class="modal-meta">
+                        <span id="modalYear"></span>
+                        <span id="modalRating">⭐</span>
+                    </div>
+                    <p id="modalOverview"></p>
+                    
+                    <!-- TV Series Season/Episode Selector -->
+                    <div class="tv-selector" id="tvSelector" style="display:none;">
+                        <select id="seasonSelect">
+                            <option>Select Season</option>
+                        </select>
+                        <select id="episodeSelect">
+                            <option>Select Episode</option>
+                        </select>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button class="btn-primary" id="watchBtn">▶ Stream Now</button>
+                        <button class="btn-download" id="downloadBtn">⬇ Download</button>
+                    </div>
+
+                    <!-- Quality Selection -->
+                    <div class="quality-section" id="qualitySection" style="display:none;">
+                        <h4>Select Quality:</h4>
+                        <div class="quality-buttons" id="qualityButtons"></div>
+                    </div>
+
+                    <!-- Server Selection -->
+                    <div class="server-section">
+                        <h4>Streaming Servers:</h4>
+                        <div class="server-buttons" id="serverButtons">
+                            <button class="server-btn active" data-server="vidsrc">VidSrc</button>
+                            <button class="server-btn" data-server="vidsrc2">VidSrc2</button>
+                            <button class="server-btn" data-server="embed">2Embed</button>
+                            <button class="server-btn" data-server="multiembed">MultiEmbed</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
