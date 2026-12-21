@@ -3,101 +3,520 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamFlix - Movies TV Series</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <title>Sinsubzplay - Free Movies & TV Streaming</title>
+    <style>
+        :root {
+            --primary: #e50914; /* Netflix Red style */
+            --bg-dark: #141414;
+            --bg-card: #1f1f1f;
+            --text-main: #ffffff;
+            --text-muted: #b3b3b3;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 4%;
+            background: rgba(0,0,0,0.9);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #333;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+
+        .search-box {
+            display: flex;
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 5px 10px;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 5px;
+            outline: none;
+            width: 200px;
+        }
+
+        .search-box button {
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 60vh;
+            background: linear-gradient(to top, var(--bg-dark), transparent),
+                        url('https://image.tmdb.org/t/p/original/9Gtg2DzBhmYamXBS1hKAhiwbBKS.jpg') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            padding-left: 4%;
+            position: relative;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-play {
+            background-color: var(--text-main);
+            color: black;
+        }
+
+        .btn-play:hover { background-color: rgba(255,255,255,0.75); }
+
+        .btn-info {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: white;
+        }
+
+        .btn-info:hover { background-color: rgba(109, 109, 110, 0.4); }
+
+        /* Content Grid */
+        .section-title {
+            padding: 20px 4%;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            padding: 0 4% 40px 4%;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .card img {
+            width: 100%;
+            height: 225px;
+            object-fit: cover;
+        }
+
+        .card-info {
+            padding: 10px;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 5px;
+        }
+
+        .card-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .badge {
+            background: #333;
+            padding: 2px 5px;
+            border-radius: 2px;
+            font-size: 0.7rem;
+            color: #46d369; /* Match quality color */
+            border: 1px solid #46d369;
+        }
+
+        /* Modal / Player */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            max-width: 900px;
+            margin: 20px auto;
+            background: #181818;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            z-index: 2001;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            background: black;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+        }
+
+        .modal-details {
+            padding: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-desc {
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 8px;
+            background: #333;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 4px;
+        }
+
+        .server-btn {
+            padding: 8px 16px;
+            background: #333
+                        color: white;
+            border: 1px solid #444;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .server-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .download-section {
+            background: #222;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .download-section h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: #46d369;
+        }
+
+        .download-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .dl-btn {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: #333;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .dl-btn:hover {
+            background: #444;
+        }
+
+        .dl-size {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .hero-content h1 { font-size: 2rem; }
+            .grid-container { grid-template-columns: repeat(2, 1fr); }
+            .search-box input { width: 120px; }
+            .modal-content { margin: 0; width: 100%; height: 100%; border-radius: 0; }
+            .video-container { position: sticky; top: 0; z-index: 10; }
+        }
+    </style>
 </head>
 <body>
+
+    <!-- Navigation -->
     <nav>
-        <div class="logo">🎬 StreamFlix</div>
-        <div class="nav-links">
-            <a href="#" class="active" data-type="movie">Movies</a>
-            <a href="#" data-type="tv">TV Series</a>
-        </div>
+        <div class="logo" onclick="loadTrending()">SINSUBZPLAY</div>
         <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Search movies, TV shows...">
-            <button id="searchBtn">🔍</button>
+            <input type="text" id="searchInput" placeholder="Search movies, tv...">
+            <button onclick="searchContent()">🔍</button>
         </div>
     </nav>
 
-    <main>
-        <section class="hero" id="heroSection">
-            <div class="hero-content">
-                <h1 id="heroTitle">Loading...</h1>
-                <p id="heroOverview"></p>
-                <div class="hero-buttons">
-                    <button class="btn-primary" id="heroWatch">▶ Watch Now</button>
-                    <button class="btn-secondary" id="heroInfo">ℹ More Info</button>
-                </div>
-            </div>
-        </section>
+    <!-- Hero Section -->
+    <div class="hero" id="heroSection">
+        <div class="hero-content">
+            <h1 id="heroTitle">Loading...</h1>
+            <p id="heroDesc">Discover the best movies and TV shows.</p>
+            <button class="btn btn-play" id="heroPlayBtn">▶ Play</button>
+            <button class="btn btn-info" id="heroInfoBtn">ℹ More Info</button>
+        </div>
+    </div>
 
-        <section class="content-section">
-            <h2>🔥 Trending Movies</h2>
-            <div class="content-row" id="trendingMovies"></div>
-        </section>
+    <!-- Main Content -->
+    <h2 class="section-title">Trending Now</h2>
+    <div class="grid-container" id="contentGrid">
+        <!-- Content injected via JS -->
+    </div>
 
-        <section class="content-section">
-            <h2>📺 Popular TV Series</h2>
-            <div class="content-row" id="popularTV"></div>
-        </section>
-
-        <section class="content-section">
-            <h2>🎯 Top Rated</h2>
-            <div class="content-row" id="topRated"></div>
-        </section>
-    </main>
-
-    <!-- Modal for Details -->
-    <div class="modal" id="detailModal">
+    <!-- Player Modal -->
+    <div class="modal" id="playerModal">
         <div class="modal-content">
-            <span class="close">&times;</span>
-            <div class="modal-body">
-                <img id="modalPoster" src="" alt="">
-                <div class="modal-info">
-                    <h2 id="modalTitle"></h2>
-                    <div class="modal-meta">
-                        <span id="modalYear"></span>
-                        <span id="modalRating">⭐</span>
-                    </div>
-                    <p id="modalOverview"></p>
-                    
-                    <!-- TV Series Season/Episode Selector -->
-                    <div class="tv-selector" id="tvSelector" style="display:none;">
-                        <select id="seasonSelect">
-                            <option>Select Season</option>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            
+            <div class="video-container">
+                <iframe id="videoFrame" src="" allowfullscreen></iframe>
+            </div>
+
+            <div class="modal-details">
+                <h2 class="modal-title" id="modalTitle">Movie Title</h2>
+                <p class="modal-desc" id="modalDesc">Description goes here...</p>
+                
+                <div class="controls">
+                    <!-- TV Show Controls -->
+                    <div id="tvControls" style="display:none;">
+                        <select id="seasonSelect" onchange="loadEpisodes()">
+                            <option value="">Select Season</option>
                         </select>
-                        <select id="episodeSelect">
-                            <option>Select Episode</option>
+                        <select id="episodeSelect" onchange="changeEpisode()">
+                            <option value="">Select Episode</option>
                         </select>
                     </div>
 
-                    <div class="modal-buttons">
-                        <button class="btn-primary" id="watchBtn">▶ Stream Now</button>
-                        <button class="btn-download" id="downloadBtn">⬇ Download</button>
+                    <!-- Server Switching -->
+                    <div class="server-list">
+                        <button class="server-btn active" onclick="changeServer('vidsrc')">VidSrc</button>
+                        <button class="server-btn" onclick="changeServer('2embed')">2Embed</button>
+                        <button class="server-btn" onclick="changeServer('embedsu')">EmbedSu</button>
                     </div>
+                </div>
 
-                    <!-- Quality Selection -->
-                    <div class="quality-section" id="qualitySection" style="display:none;">
-                        <h4>Select Quality:</h4>
-                        <div class="quality-buttons" id="qualityButtons"></div>
-                    </div>
-
-                    <!-- Server Selection -->
-                    <div class="server-section">
-                        <h4>Streaming Servers:</h4>
-                        <div class="server-buttons" id="serverButtons">
-                            <button class="server-btn active" data-server="vidsrc">VidSrc</button>
-                            <button class="server-btn" data-server="vidsrc2">VidSrc2</button>
-                            <button class="server-btn" data-server="embed">2Embed</button>
-                            <button class="server-btn" data-server="multiembed">MultiEmbed</button>
-                        </div>
+                <!-- Download Section -->
+                <div class="download-section">
+                    <h3>⬇ Download Options</h3>
+                    <div class="download-links" id="downloadLinks">
+                        <!-- Links injected via JS -->
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="script.js"></script>
-</body>
-</html>
+    <script>
+        // TMDB API Key (Get your own free key at https://www.themoviedb.org/)
+        const API_KEY = 'YOUR_TMDB_API_KEY_HERE'; 
+        const BASE_URL = 'https://api.themoviedb.org/3';
+        const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+        const IMG_ORIGINAL = 'https://image.tmdb.org/t/p/original';
+
+        let currentMedia = null; // Stores current movie/tv object
+        let currentServer = 'vidsrc';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTrending();
+        });
+
+        // 1. Load Trending Content
+        async function loadTrending() {
+            try {
+                const res = await fetch(`${BASE_URL}/trending/all/day?api_key=${API_KEY}`);
+                const data = await res.json();
+                renderGrid(data.results);
+                
+                // Set Hero (First item)
+                if(data.results.length > 0) {
+                    setHero(data.results[0]);
+                }
+            } catch (error) {
+                console.error("Error loading trending:", error);
+                document.getElementById('contentGrid').innerHTML = '<p style="text-align:center; padding:20px;">Error loading content. Check API Key.</p>';
+            }
+        }
+
+        // 2. Search Content
+        async function searchContent() {
+            const query = document.getElementById('searchInput').value;
+            if(!query) return;
+
+            try {
+                const res = await fetch(`${BASE_URL}/search/multi?api_key=${API_KEY}&query=${encodeURIComponent(query)}`);
+                const data = await res.json();
+                renderGrid(data.results);
+            } catch (error) {
+                console.error("Search error:", error);
+            }
+        }
+
+        // 3. Render Grid
+        function renderGrid(items) {
+            const grid = document.getElementById('contentGrid');
+            grid.innerHTML = '';
+
+            items.forEach(item => {
+                if(!item.poster_path) return; // Skip items without image
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => openModal(item);
+
+                const title = item.title || item.name;
+                const date = item.release_date || item.first_air_date || 'N/A';
+                const year = date.split('-')[0];
+                const type = item.media_type === 'tv' ? 'TV Series' : 'Movie';
+
+                card.innerHTML = `
+                    <img src="${IMG_BASE}${item.poster_path}" alt="${title}" loading="lazy">
+                    <div class="card-info">
+                        <div class="card-title">${title}</div>
+                        <div class="card-meta">
+                            <span>${year}</span>
+                            <span class="badge">${type}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 4. Set Hero Section
+        function setHero(item) {
+            const title = item.title || item.name;
+            const desc = item.overview;
+            const bgUrl = `${IMG_ORIGINAL}${item.backdrop_path}`;
+
+            document.getElementById('heroTitle').innerText = title;
+            document.getElementById('heroDesc').innerText = desc ? desc.substring(0, 150) + '...' : 'No description available.';
+            document.querySelector('.hero').style.backgroundImage = `linear-gradient(to top, var(--bg-dark), transparent), url('${bgUrl}')`;
+            
+            document.getElementById('heroPlayBtn').onclick = () => openModal(item);
+            document.getElementById('heroInfoBtn').onclick = () => openModal(item);
+        }
+
+        // 5. Open Modal & Setup Player
+        async function openModal(item) {
+            currentMedia = item;
+            const modal = document.getElementById('playerModal');
+            const title = item.title || item.name;
+            
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = item.overview || "No description available.";
+            
+            // Reset Controls
+            document.getElementById('tvControls').style.display = 'none';
+            document.getElementById('seasonSelect').innerHTML = '<option value="">Select Season</option>';
+            document.getElementById('episodeSelect').innerHTML = '<option value="">Select Episode</option>';
+
+            // Check if TV Show
+            if (item.media_type === 'tv' || item.first_air_date) {
+                document.getElementById('tvControls').style.display = 'block';
+                await loadSeasons(item.id);
+                // Don't play immediately for TV, wait for episode selection
+                document.getElementById('videoFrame').src = ""; 
+            } else {
+                // Movie: Play immediately
+                updatePlayer(item.id, 'movie');
+            }
+
+            // Generate Fake Download Links
+            generateDownloadLinks(title, item.media_type || 'movie');
+
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('playerModal').style.display = 'none';
+            document.getElementById('videoFrame').src = ""; // Stop video
+        }
+
+        // 6. Player Logic (Embed APIs)
+        function updatePlayer(id, type, season = null, episode = null) {
+            let url = "";
+            const tmdbId = id
